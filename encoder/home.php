@@ -226,9 +226,6 @@
                     <a href="UnservedClient.php">Unserved List <i style="float: right;font-size:25px" class="fa fa-child"></i></a>
                 </li>
                 <li>
-                    <a href="ProviderPage.php">Providers <i style="float: right;font-size:25px" class="fa fa-handshake"></i></a>
-                </li>
-                <li>
                     <a href="summary.php">Summary <i style="float: right;font-size:25px" class="fa fa-list"></i></a>
                 </li>
                 <li>

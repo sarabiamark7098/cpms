@@ -2218,10 +2218,10 @@
 			return true;
 		}
 
-		public function insertGIS($empid, $trans_id, $csubcat, $id, $familyData, $s1, $s2, $s3, $s4, $s5, $s6, $program, $rl1, $rl2, $rl3, $ref_name,
-									$type1, $pur1, $a1, $m1, $f1, $type2, $pur2, $a2, $m2, $f2, $mode_ad, $num, $gis_opt, $prob, $ass, $signatoryGIS,
-									$fs1, $fs2, $fs3, $fs4, $fs5, $fs6, $fs7, $fs8, $fs9, $fs10, $fs11, $fs12, $targets, $subcat, $c_disability, $others_subcat, $if_medical, $if_burial, $financial, $material,
-									$docu_otherinfo, $otherProgram, $belowMonthly, $diagnosis_cause_of_death, $free_funeral_service, $severity, $crisis, $crisis1, $support, $external, $selfhelp, $vulnerability,
+		public function insertGIS($trans_id, $csubcat, $familyData, $s1, $s2, $s3, $s4, $s5, $s6, $program, $rl1, $rl2, $rl3, $ref_name,
+									$type1, $pur1, $a1, $m1, $type2, $pur2, $a2, $m2, $f2, $mode_ad, $num, $gis_opt, $prob, $ass, $signatoryGIS,
+									$targets, $subcat, $c_disability, $if_medical, $if_burial, $financial, $material,
+									$docu_otherinfo, $otherProgram, $diagnosis_cause_of_death, $free_funeral_service, $severity, $crisis, $crisis1, $support, $external, $selfhelp, $vulnerability,
 									$SOI_wage, $SOI_profit, $SOI_domesticsource, $SOI_abroad, $SOI_governmenttransfer, $SOI_pension, $SOI_otherincome){
 			
 			if(strtolower($mode_ad) == "walk-in"){
@@ -2258,6 +2258,7 @@
 						
 			$query .= "INSERT INTO service (trans_id, service1, service2, service3, service4, service5, service6, ref_name, refer1, refer2, refer3) 
 						VALUES ('{$trans_id}','{$s1}','{$s2}','{$s3}', '{$s4}','{$s5}', '{$s6}','{$ref_name}', '{$rl1}','{$rl2}', '{$rl3}');"; 	
+
 			if(!empty($fs1)){
 				$query .= "INSERT INTO tbl_coe_fund (trans_id, fundsource, fs_amount)	VALUES 
 						('{$trans_id}', '{$fs1}', '" . ((empty($fs2) && empty($fs3) && empty($fs4) && empty($fs5) && empty($fs6) && empty($fs7) && empty($fs8) && empty($fs9) && empty($fs10) && empty($fs11) && empty($fs12)) ? $a1 : '') . "')";
@@ -2278,11 +2279,12 @@
 					('{$trans_id}', '{$f1}', '{$a1}');";
 			}
 			$query .= "INSERT INTO assistance (trans_id, type, if_medical, if_burial, cause_of_death, free_funeral_service, financial, material, amount, mode, fund, purpose, type_description) 
-					VALUES ('{$trans_id}', '{$type1}', '{$if_medical}', '{$if_burial}', '{$diagnosis_cause_of_death}', '{$free_funeral_service}', '{$financial}', '{$material}', '{$a1}', '{$m1}', '', '{$pur1}', 'Type1')";
+					VALUES ('{$trans_id}', '{$type1}', '{$if_medical}', '{$if_burial}', '{$diagnosis_cause_of_death}', '{$free_funeral_service}', '{$financial}', '{$material}', '{$a1}', '{$m1}', '', '{$pur1}', 'Type1');";
 					if($type2 !=""){
-						$query .= " ,('{$trans_id}', '{$type2}', '{$a2}', '{$m2}', '{$f2}', '{$pur2}', 'Type2')";
+						// Type2 is its own row with fewer columns; appending it as a second
+						// VALUES tuple to the 13-column INSERT above is a column-count mismatch.
+						$query .= "INSERT INTO assistance (trans_id, type, amount, mode, fund, purpose, type_description) VALUES ('{$trans_id}', '{$type2}', '{$a2}', '{$m2}', '{$f2}', '{$pur2}', 'Type2');";
 					}
-			$query .= ";";
 			
 			// below_monthly_income / others_subcat are segregated onto client_data /
 			// beneficiary_data (written by saveGISClientBene), not the assessment table.
@@ -2411,7 +2413,7 @@
 				$sum = 0.0;
 				foreach ($funds as $f) { $sum += (float) str_replace(',', '', (string) $f['amt']); }
 				if (abs($sum - $a1num) >= 0.005) {
-					$msg = 'Fund source total (' . number_format($sum, 2) . ') must equal the assistance amount (' . number_format($a1num, 2) . '). Nothing was saved.';
+					$msg = 'Charging total (' . number_format($sum, 2) . ') must equal the assistance amount (' . number_format($a1num, 2) . '). Nothing was saved.';
 					echo "<script>alert(" . json_encode($msg) . ");</script>";
 					return false;
 				}
@@ -2522,10 +2524,10 @@
 			return (bool) $ok;
 		}
 
-		public function updateGIS($empid, $trans_id, $csubcat, $id, $familyData, $s1, $s2, $s3, $s4, $s5, $s6, $program, $rl1, $rl2, $rl3, $ref_name,
-			$type1, $pur1, $a1, $m1, $f1, $type2, $pur2, $a2, $m2, $f2, $mode_ad, $num, $gis_opt, $prob, $ass, $signatoryGIS, $fs1, $fs2, $fs3, $fs4, $fs5, $fs6, $fs7, $fs8, $fs9, $fs10, $fs11, $fs12,
-			$targets, $subcat, $c_disability, $others_subcat, $if_medical, $if_burial, $financial, $material,
-			$docu_otherinfo, $otherProgram, $belowMonthly, $diagnosis_cause_of_death, $free_funeral_service, $severity, $crisis, $crisis1, $support, $external, $selfhelp, $vulnerability,
+		public function updateGIS($empid, $trans_id, $csubcat, $familyData, $s1, $s2, $s3, $s4, $s5, $s6, $program, $rl1, $rl2, $rl3, $ref_name,
+			$type1, $pur1, $a1, $m1, $type2, $pur2, $a2, $m2, $f2, $mode_ad, $num, $gis_opt, $prob, $ass, $signatoryGIS, 
+			$targets, $subcat, $c_disability, $if_medical, $if_burial, $financial, $material,
+			$docu_otherinfo, $otherProgram, $diagnosis_cause_of_death, $free_funeral_service, $severity, $crisis, $crisis1, $support, $external, $selfhelp, $vulnerability,
             $SOI_wage, $SOI_profit, $SOI_domesticsource, $SOI_abroad, $SOI_governmenttransfer, $SOI_pension, $SOI_otherincome){
 				
 			if(strtolower($mode_ad) == "walk-in"){
@@ -2560,7 +2562,6 @@
 				$query .= implode(', ', $family_values);
 				$query .= ";";
 			}
-			$assistance = $this-> getAssistanceData($trans_id);
 			$query .= "DELETE FROM service WHERE trans_id = '{$trans_id}';";
 			$query .= "INSERT INTO service (trans_id, service1, service2, service3, service4, service5, service6, ref_name, refer1, refer2, refer3) 
 						VALUES ('{$trans_id}','{$s1}','{$s2}','{$s3}', '{$s4}','{$s5}', '{$s6}','{$ref_name}', '{$rl1}','{$rl2}', '{$rl3}');";
@@ -2573,11 +2574,12 @@
 		
 			$query .= "DELETE FROM assistance WHERE trans_id = '{$trans_id}';";
 			$query .= "INSERT INTO assistance (trans_id, type, if_medical, if_burial, cause_of_death, free_funeral_service, financial, material, amount, mode, fund, purpose, type_description) 
-					VALUES ('{$trans_id}', '{$type1}', '{$if_medical}', '{$if_burial}', '{$diagnosis_cause_of_death}', '{$free_funeral_service}', '{$financial}', '{$material}', '{$a1}', '{$m1}', '', '{$pur1}', 'Type1')";
+					VALUES ('{$trans_id}', '{$type1}', '{$if_medical}', '{$if_burial}', '{$diagnosis_cause_of_death}', '{$free_funeral_service}', '{$financial}', '{$material}', '{$a1}', '{$m1}', '', '{$pur1}', 'Type1');";
 					if($type2 !=""){
-						$query .= " ,('{$trans_id}', '{$type2}', '{$a2}', '{$m2}', '{$f2}', '{$pur2}', 'Type2')";
+						// Type2 is its own row with fewer columns; appending it as a second
+						// VALUES tuple to the 13-column INSERT above is a column-count mismatch.
+						$query .= "INSERT INTO assistance (trans_id, type, amount, mode, fund, purpose, type_description) VALUES ('{$trans_id}', '{$type2}', '{$a2}', '{$m2}', '{$f2}', '{$pur2}', 'Type2');";
 					}
-			$query .= ";";
 
 			$query .= "DELETE FROM other_client_information WHERE trans_id = '{$trans_id}';";
 			$query .= "INSERT INTO other_client_information (trans_id, otherClientInformation, crisisSeverityQuestion1, crisisSeverityQuestion2, crisisSeverityQuestion3, supportSystemAvailability, externalResources, selfHelp, vulnerability_riskFactor) 
@@ -3001,16 +3003,11 @@
 			}
 		}
 		
-		public function insertCOE($id, $client_id, $docu, $id_pres, $signName, $others_input, $others_medical, $others_burial, $amount1, $amount2, $amount3, $amount4, 
-		$amount5, $amount6, $amount7, $amount8, $amount9, $amount10, $amount11, $amount12, $am, $mode, $id_sign, $sd_officer, $client_work, $client_salary, $client_agency){
+		public function insertCOE($id, $client_id, $docu, $id_pres, $signName, $others_input, $others_medical, $others_burial,
+		 $am, $mode, $sd_officer, $client_work, $client_salary, $client_agency){
 			$others_input = mysqli_real_escape_string($this->db,$others_input);
-			$signid = 0;
-			
 			$signid = $signName;
 
-			if(empty($amount2)){
-				$amount1 = $am;
-			}
 			
 			$data = $this->getfundsourcedata($id);
 			$query = "INSERT INTO coe (trans_id, document, id_presented, others_input, others_medical, others_burial) 
@@ -3019,25 +3016,6 @@
 			$result = mysqli_query($this->db, $query);
 			if($am >= 50001 && $mode == "GL"){
 				$query = "UPDATE tbl_transaction SET signatory_GL = '{$signid}' WHERE trans_id = '{$id}';";
-				$result = mysqli_query($this->db, $query);
-			}
-			if (!empty($data[2]['fundsource'])) {
-				$query = "DELETE FROM tbl_coe_fund WHERE trans_id = '{$id}'; ";
-				$result = mysqli_query($this->db, $query);
-				$query = "INSERT INTO tbl_coe_fund (trans_id, fundsource, fs_amount) 
-						VALUES ('{$id}', '{$data[1]['fundsource']}', '{$amount1}')";
-				if (!empty($data[2]['fundsource'])) {$query .= ",('{$id}', '{$data[2]['fundsource']}', '{$amount2}')";}
-				if (!empty($data[3]['fundsource'])) {$query .= ",('{$id}', '{$data[3]['fundsource']}', '{$amount3}')";}
-				if (!empty($data[4]['fundsource'])) {$query .= ",('{$id}', '{$data[4]['fundsource']}', '{$amount4}')";}
-				if (!empty($data[5]['fundsource'])) {$query .= ",('{$id}', '{$data[5]['fundsource']}', '{$amount5}')";}
-				if (!empty($data[6]['fundsource'])) {$query .= ",('{$id}', '{$data[6]['fundsource']}', '{$amount6}')";}
-				if (!empty($data[7]['fundsource'])) {$query .= ",('{$id}', '{$data[7]['fundsource']}', '{$amount7}')";}
-				if (!empty($data[8]['fundsource'])) {$query .= ",('{$id}', '{$data[8]['fundsource']}', '{$amount8}')";}
-				if (!empty($data[9]['fundsource'])) {$query .= ",('{$id}', '{$data[9]['fundsource']}', '{$amount9}')";}
-				if (!empty($data[10]['fundsource'])) {$query .= ",('{$id}', '{$data[10]['fundsource']}', '{$amount10}')";}
-				if (!empty($data[11]['fundsource'])) {$query .= ",('{$id}', '{$data[11]['fundsource']}', '{$amount11}')";}
-				if (!empty($data[12]['fundsource'])) {$query .= ",('{$id}', '{$data[12]['fundsource']}', '{$amount12}')";}
-				$query .= ";";
 				$result = mysqli_query($this->db, $query);
 			}
 
@@ -3065,19 +3043,26 @@
 			}
 		}
 
-		public function updateCOE($id, $client_id, $docu, $id_pres, $signName, $others_input, $others_medical, $others_burial, $amount1, $amount2, $amount3, $amount4, 
-		$amount5, $amount6, $amount7, $amount8, $amount9, $amount10, $amount11, $amount12, $am, $mode, $id_sign, $sd_officer, $client_work, $client_salary, $client_agency){
+		public function saveGISFundSources($id, $names, $amounts){
+			$id = mysqli_real_escape_string($this->db, $id);
+			$rows = [];
+			for ($i = 1; $i <= 12; $i++) {
+				$nm = isset($names[$i]) ? trim((string) $names[$i]) : '';
+				if ($nm === '') { continue; }
+				$fs  = mysqli_real_escape_string($this->db, strtoupper($nm));
+				$amt = mysqli_real_escape_string($this->db, str_replace(',', '', (string) (isset($amounts[$i]) ? $amounts[$i] : '')));
+				$rows[] = "('{$id}', '{$fs}', '{$amt}')";
+			}
+			mysqli_query($this->db, "DELETE FROM tbl_coe_fund WHERE trans_id = '{$id}';");
+			if (!empty($rows)) {
+				mysqli_query($this->db, "INSERT INTO tbl_coe_fund (trans_id, fundsource, fs_amount) VALUES " . implode(',', $rows) . ";");
+			}
+		}
+
+		public function updateCOE($id, $client_id, $docu, $id_pres, $signName, $others_input, $others_medical, $others_burial, 
+			$am, $mode, $id_sign, $sd_officer, $client_work, $client_salary, $client_agency){
 			$others_input = mysqli_real_escape_string($this->db,$others_input);
-			$signid = 0;
-			if(!empty($signName)){
-				$signid = $this->getsignatureid($signName);
-			}
-			
 			$signid = $signName;
-			
-			if(empty($amount2)){
-				$amount1 = $am;
-			}
 			
 			$data = $this->getfundsourcedata($id);
 
@@ -3087,24 +3072,6 @@
 			}if($am < 50001){
 				$query .= "UPDATE tbl_transaction SET signatory_GL = '{$id_sign}' WHERE trans_id = '{$id}';";
 			}
-
-			if (!empty($data[2]['fundsource'])) {
-				$query .= "DELETE FROM tbl_coe_fund WHERE trans_id = '{$id}';";
-				$query .= "INSERT INTO tbl_coe_fund (trans_id, fundsource, fs_amount) 
-						VALUES ('{$id}', '{$data[1]['fundsource']}', '{$amount1}')";
-				if (!empty($data[2]['fundsource'])) {$query .= ",('{$id}', '{$data[2]['fundsource']}', '{$amount2}')";}
-				if (!empty($data[3]['fundsource'])) {$query .= ",('{$id}', '{$data[3]['fundsource']}', '{$amount3}')";}
-				if (!empty($data[4]['fundsource'])) {$query .= ",('{$id}', '{$data[4]['fundsource']}', '{$amount4}')";}
-				if (!empty($data[5]['fundsource'])) {$query .= ",('{$id}', '{$data[5]['fundsource']}', '{$amount5}')";}
-				if (!empty($data[6]['fundsource'])) {$query .= ",('{$id}', '{$data[6]['fundsource']}', '{$amount6}')";}
-				if (!empty($data[7]['fundsource'])) {$query .= ",('{$id}', '{$data[7]['fundsource']}', '{$amount7}')";}
-				if (!empty($data[8]['fundsource'])) {$query .= ",('{$id}', '{$data[8]['fundsource']}', '{$amount8}')";}
-				if (!empty($data[9]['fundsource'])) {$query .= ",('{$id}', '{$data[9]['fundsource']}', '{$amount9}')";}
-				if (!empty($data[10]['fundsource'])) {$query .= ",('{$id}', '{$data[10]['fundsource']}', '{$amount10}')";}
-				if (!empty($data[11]['fundsource'])) {$query .= ",('{$id}', '{$data[11]['fundsource']}', '{$amount11}')";}
-				if (!empty($data[12]['fundsource'])) {$query .= ",('{$id}', '{$data[12]['fundsource']}', '{$amount12}')";}
-				$query .= ";";
-            }
 			
 			if (!empty($sd_officer)) {
 				$query .= "DELETE FROM cash WHERE trans_id = '{$id}';";
@@ -3167,7 +3134,7 @@
 			$selected = (string) $selected;
 			$list = $this->getFundSources();
 			if ($selected !== '' && !in_array($selected, $list, true)) { array_unshift($list, $selected); }
-			$html = '<option value="">-- Select Fund Source --</option>';
+			$html = '<option value="">-- Select Charging --</option>';
 			foreach ($list as $fs) {
 				$fsEsc = htmlspecialchars($fs, ENT_QUOTES);
 				$sel = ($fs === $selected) ? ' selected' : '';
@@ -5629,6 +5596,21 @@
 				$start = sprintf('%04d-01-01 00:00:00', $year);
 				$end   = sprintf('%04d-01-01 00:00:00', $year + 1);
 				break;
+			case 'custom':
+				// Value is "YYYY-MM-DD..YYYY-MM-DD" (from..to). The range is
+				// inclusive of both dates, so the end bound is the day after
+				// 'to'. Reversed inputs are reordered.
+				$parts  = explode('..', $value);
+				$fromTs = strtotime(trim($parts[0] ?? ''));
+				$toTs   = strtotime(trim($parts[1] ?? ''));
+				if ($fromTs === false && $toTs === false) { $fromTs = $toTs = time(); }
+				elseif ($fromTs === false) { $fromTs = $toTs; }
+				elseif ($toTs   === false) { $toTs   = $fromTs; }
+				$lo = min($fromTs, $toTs);
+				$hi = max($fromTs, $toTs);
+				$start = date('Y-m-d 00:00:00', $lo);
+				$end   = date('Y-m-d 00:00:00', strtotime('+1 day', $hi));
+				break;
 			case 'month':
 			default:
 				$ts = strtotime(strlen($value) === 7 ? $value . '-01' : $value);
@@ -5818,16 +5800,21 @@
 		}
 
 		// Fund sources with GL and CAV broken out (count + amount) and overall.
-		public function financeFundSourcesMerged($start, $end, $officeId = '', $limit = 300){
+		// No LIMIT: every fund source is returned so the Total reconciles with the
+		// Number-of-Assistance-per-Fund-Source matrix (a cap would silently drop
+		// the small-amount tail and make the two tables' totals disagree).
+		public function financeFundSourcesMerged($start, $end, $officeId = ''){
 			$start = mysqli_real_escape_string($this->db, $start);
 			$end   = mysqli_real_escape_string($this->db, $end);
-			$limit = (int) $limit; if ($limit < 1) { $limit = 300; } if ($limit > 500) { $limit = 500; }
 			$officeFilter = '';
 			if ($officeId !== '') {
 				$officeIdEsc  = mysqli_real_escape_string($this->db, $officeId);
 				$officeFilter = " AND LEFT(a.trans_id, 9) = '{$officeIdEsc}' ";
 			}
-			$query = "SELECT cf.fundsource AS fundsource,
+			// fundsource is TRIM()'d so whitespace variants ("AICS" vs "AICS ")
+			// collapse into one row, matching the Number-of-Assistance-per-Fund-
+			// Source matrix so the two tables reconcile.
+			$query = "SELECT TRIM(cf.fundsource) AS fundsource,
 							 SUM(m.mode = 'GL')  AS gl_cnt,
 							 COALESCE(SUM(CASE WHEN m.mode='GL'  THEN cf.fs_amount_num END), 0) AS gl_amt,
 							 SUM(m.mode = 'CAV') AS cav_cnt,
@@ -5843,11 +5830,107 @@
 								{$officeFilter}
 							 ) m
 						INNER JOIN tbl_coe_fund cf ON cf.trans_id = m.trans_id
-					   WHERE cf.fundsource IS NOT NULL AND cf.fundsource <> ''
-					   GROUP BY cf.fundsource
-					   ORDER BY (COALESCE(SUM(CASE WHEN m.mode='GL' THEN cf.fs_amount_num END),0) + COALESCE(SUM(CASE WHEN m.mode='CAV' THEN cf.fs_amount_num END),0)) DESC
-					   LIMIT {$limit}";
+					   WHERE cf.fundsource IS NOT NULL AND TRIM(cf.fundsource) <> ''
+					   GROUP BY TRIM(cf.fundsource)
+					   ORDER BY (COALESCE(SUM(CASE WHEN m.mode='GL' THEN cf.fs_amount_num END),0) + COALESCE(SUM(CASE WHEN m.mode='CAV' THEN cf.fs_amount_num END),0)) DESC";
 			return $this->_mergedRows($query, 'fundsource');
+		}
+
+		// Number of assistance per fund source, broken down by assistance TYPE
+		// and mode. Builds a matrix: rows = fund source, columns = assistance
+		// type, each type split into GL and CAV counts.
+		//
+		// This mirrors the Charging Sources table (financeFundSourcesMerged) so the
+		// two reconcile exactly: each GL/CAV is counted once PER fund source that
+		// its transaction is charged to (a transaction split across several funds
+		// is counted under each), and fund-source labels are TRIM()'d so whitespace
+		// variants ("AICS" vs "AICS ") collapse into one row in both tables.
+		//
+		// Each (trans_id, mode) is first collapsed to a single assistance type
+		// (the one non-empty type it carries; typeless ones become '(Unknown)')
+		// so a transaction-mode is counted once per fund, matching Charging
+		// Sources' DISTINCT(trans_id, mode) base. No LIMIT is applied so every
+		// cell is included in the totals.
+		//
+		// Each cell carries count AND fund-charged amount for both modes.
+		//
+		// @return array{types:array<int,string>,
+		//               rows:array<int,array{fundsource:string,
+		//                     cells:array<string,array{gl:int,glAmt:float,cav:int,cavAmt:float}>,
+		//                     total:int,totalAmt:float}>}
+		public function financeFundSourceTypeMatrix($start, $end, $officeId = ''){
+			$start = mysqli_real_escape_string($this->db, $start);
+			$end   = mysqli_real_escape_string($this->db, $end);
+			$officeFilter = '';
+			if ($officeId !== '') {
+				$officeIdEsc  = mysqli_real_escape_string($this->db, $officeId);
+				$officeFilter = " AND LEFT(a.trans_id, 9) = '{$officeIdEsc}' ";
+			}
+			// Amount is the fund-charged amount (fs_amount_num), split by mode the
+			// same way the Charging Sources table does, so counts AND amounts
+			// reconcile with it.
+			$query = "SELECT TRIM(cf.fundsource) AS fundsource,
+							 COALESCE(m.type, '(Unknown)') AS type,
+							 SUM(m.mode = 'GL')  AS gl_cnt,
+							 COALESCE(SUM(CASE WHEN m.mode='GL'  THEN cf.fs_amount_num END), 0) AS gl_amt,
+							 SUM(m.mode = 'CAV') AS cav_cnt,
+							 COALESCE(SUM(CASE WHEN m.mode='CAV' THEN cf.fs_amount_num END), 0) AS cav_amt
+						FROM (
+							 SELECT a.trans_id, a.mode,
+									MAX(NULLIF(TRIM(a.type), '')) AS type
+							   FROM assistance a
+							   INNER JOIN tbl_transaction t ON t.trans_id = a.trans_id
+							  WHERE a.mode IN ('GL','CAV')
+								AND t.status_client = 'Done'
+								AND t.date_accomplished >= '{$start}'
+								AND t.date_accomplished <  '{$end}'
+								{$officeFilter}
+							  GROUP BY a.trans_id, a.mode
+							 ) m
+						INNER JOIN tbl_coe_fund cf ON cf.trans_id = m.trans_id
+					   WHERE cf.fundsource IS NOT NULL AND TRIM(cf.fundsource) <> ''
+					   GROUP BY TRIM(cf.fundsource), COALESCE(m.type, '(Unknown)')";
+
+			$result = mysqli_query($this->db, $query);
+			$typeSet = [];                 // type => total count (for column ordering)
+			$fundMap = [];                 // fundsource => ['cells'=>[type=>{...}], 'total'=>int, 'totalAmt'=>float]
+			if ($result) {
+				while ($r = mysqli_fetch_assoc($result)) {
+					$fs    = $r['fundsource'];
+					$type  = $r['type'];
+					$gl    = (int) $r['gl_cnt'];
+					$cav   = (int) $r['cav_cnt'];
+					$glAmt = (float) $r['gl_amt'];
+					$cavAmt= (float) $r['cav_amt'];
+					if (!isset($fundMap[$fs])) { $fundMap[$fs] = ['cells' => [], 'total' => 0, 'totalAmt' => 0.0]; }
+					$fundMap[$fs]['cells'][$type] = [
+						'gl'     => $gl,
+						'glAmt'  => $glAmt,
+						'cav'    => $cav,
+						'cavAmt' => $cavAmt,
+					];
+					$fundMap[$fs]['total']    += $gl + $cav;
+					$fundMap[$fs]['totalAmt'] += $glAmt + $cavAmt;
+					$typeSet[$type] = ($typeSet[$type] ?? 0) + $gl + $cav;
+				}
+			}
+
+			// Columns: assistance types ordered by overall count (heaviest first).
+			arsort($typeSet);
+			$types = array_keys($typeSet);
+
+			// Rows: fund sources ordered by their overall count (heaviest first).
+			uasort($fundMap, function ($a, $b) { return $b['total'] - $a['total']; });
+			$rows = [];
+			foreach ($fundMap as $fs => $data) {
+				$rows[] = [
+					'fundsource' => $fs,
+					'cells'      => $data['cells'],
+					'total'      => $data['total'],
+					'totalAmt'   => $data['totalAmt'],
+				];
+			}
+			return ['types' => $types, 'rows' => $rows];
 		}
 
 		// Assistance types with GL and CAV broken out (count + amount) and overall.

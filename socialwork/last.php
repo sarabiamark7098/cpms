@@ -160,6 +160,9 @@
 		header('Location:../index.php');
 		}
 
+    function e($value) {
+        return htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
+    }
 ?>
 
 <!DOCTYPE>
@@ -221,7 +224,7 @@
         <br><br><br><br>
         <div class="container"><br><br>
             <form action="last.php?id=<?php echo $_GET['id']?>" method="post">
-                <?php     
+                <?php    
                     if(!empty($mode2)){
                         if($mode1 == "GL" || $mode2 =="GL"){
                             echo '<div class="form-group row">
@@ -238,11 +241,11 @@
                                                 <div class="col"><input list="gls" type="text" class="form-control mr-sm-2 b" id="gl_signatory" name="gl_signatory" value="'.$signatoryGLNamePos.'" placeholder="Guarantee Letter Signatory" readonly> '. $user->signatoryGL() .' <br></div>
                                             </div><br>
                                             <h3>Providers Info</h3>
-                                            <input list="providers" type="text" class="form-control mr-sm-2 b" id="comp_name" name="comp_name" value="'.$gl['cname'].'" placeholder="Providers Company Name" required autocomplete="off"><br>
+                                            <input list="providers" type="text" class="form-control mr-sm-2 b" id="comp_name" name="comp_name" value="'.e($gl['cname']).'" placeholder="Providers Company Name" required autocomplete="off"><br>
                                             <datalist id="providers">'. $user->listOfProvider().'</datalist>
-                                            <input type="text" class="form-control mr-sm-2 b" id="address"     name="caddress" value="'.$gl['caddress'].'" placeholder="Providers Company Address" required ><br>
-                                            <input type="text" class="form-control mr-sm-2 b" name="addressee" id="addressee" value="'.$gl['addressee'].'" placeholder="Addressee Name" ><br>
-                                            <input type="text" class="form-control mr-sm-2 b" id="a_pos"      name="a_pos" value="'.$gl['position'].'" placeholder="Addressee Position" required ><br>
+                                            <input type="text" class="form-control mr-sm-2 b" id="address"     name="caddress" value="'.e($gl['caddress']).'" placeholder="Providers Company Address" required><br>
+                                            <input type="text" class="form-control mr-sm-2 b" name="addressee" id="addressee" value="'.e($gl['addressee']).'" placeholder="Addressee Name"><br>
+                                            <input type="text" class="form-control mr-sm-2 b" id="a_pos"      name="a_pos" value="'.e($gl['position']).'" placeholder="Addressee Position" required><br>
                                             <div class="row">
                                                 <div class="checkbox col-3">
                                                     <label data-toggle="collapse" for="radiobutton" data-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
@@ -270,9 +273,9 @@
                                         <h4 class="card-header text-success">CASH Information</h4>
                                         <div class="card-body">
                                             <h3>Cash Voucher Info</h3>
-                                            <input type="text" style="text-transform: uppercase" class="form-control mr-sm-2 b" name="sd_officer" value="'.$cash['sd_officer'].'" id="sd_officer" placeholder="Special Disbursing Officer" required oninput="this.value = this.value.replace(/[^A-Za-zÑñÉéÈèÊêËë\-., ]/g, '."''".').toUpperCase()"><br>
-                                            <input type="text" class="form-control mr-sm-2 b" name="payee"   value="'.(!empty($cash['payee'])?$cash['payee']:$name).'" id="payee" placeholder="PAYEE / OFFICE" required disabled><br> 
-                                            <input type="text" class="form-control mr-sm-2 b" name="cash_address" value="'.(!empty($cash['address'])?$cash['address']:$cash_add).'" id="cash_address" placeholder="ADDRESS" required disabled><br>
+                                            <input type="text" style="text-transform: uppercase" class="form-control mr-sm-2 b" name="sd_officer" value="'.e($cash['sd_officer']).'" id="sd_officer" placeholder="Special Disbursing Officer" required oninput="this.value = this.value.replace(/[^A-Za-zÑñÉéÈèÊêËë\-., ]/g, '."''".').toUpperCase()"><br>
+                                            <input type="text" class="form-control mr-sm-2 b" name="payee"   value="'.e(!empty($cash['payee'])?$cash['payee']:$name).'" id="payee" placeholder="PAYEE / OFFICE" required disabled><br> 
+                                            <input type="text" class="form-control mr-sm-2 b" name="cash_address" value="'.e(!empty($cash['address'])?$cash['address']:$cash_add).'" id="cash_address" placeholder="ADDRESS" required disabled><br>
                                         </div>
                                     </div>
                                 </div>';
@@ -304,12 +307,12 @@
                                                 <div class="col"><input list="gls" type="text" class="form-control mr-sm-2 b" id="gl_signatory" name="gl_signatory" value="'.$signatoryGLNamePos.'" placeholder="Guarantee Letter Signatory" readonly> '. $user->signatoryGL() .' <br></div>
                                             </div><br>
                                             <h3>Providers Info</h3>
-                                            <input list="providers" type="text" class="form-control mr-sm-2 b" id="comp_name" name="comp_name" value="'.(($gl['cname'])??"").'" placeholder="Providers Company Name" required autocomplete="off"><br>
+                                            <input list="providers" type="text" class="form-control mr-sm-2 b" id="comp_name" name="comp_name" value="'.e(($gl['cname'])??"").'" placeholder="Providers Company Name" required autocomplete="off"><br>
                                             <datalist id="providers">'. $user->listOfProvider().'</datalist>
-                                            <input type="text" class="form-control mr-sm-2 b" id="address"     name="caddress" value="'.(($gl['caddress'])??"").'" placeholder="Providers Company Address" required ><br>
-                                            <input type="text" class="form-control mr-sm-2 b" name="addressee" id="addressee" value="'.(($gl['addressee'])??"").'" placeholder="Addressee Name" ><br>
-                                            <input type="text" class="form-control mr-sm-2 b" id="a_pos"      name="a_pos" value="'.(($gl['position'])??"").'" placeholder="Addressee Position" required ><br>
-                                            <input type="text" class="form-control mr-sm-2 b" id="tomention"     name="tomention" value="'.(($gl['to_mention'])??"").'" placeholder="Addressee to Mention in GL" hidden><br>
+                                            <input type="text" class="form-control mr-sm-2 b" id="address"     name="caddress" value="'.e(($gl['caddress'])??"").'" placeholder="Providers Company Address" required><br>
+                                            <input type="text" class="form-control mr-sm-2 b" name="addressee" id="addressee" value="'.e(($gl['addressee'])??"").'" placeholder="Addressee Name"><br>
+                                            <input type="text" class="form-control mr-sm-2 b" id="a_pos"      name="a_pos" value="'.e(($gl['position'])??"").'" placeholder="Addressee Position" required><br>
+                                            <input type="text" class="form-control mr-sm-2 b" id="tomention"     name="tomention" value="'.e(($gl['to_mention'])??"").'" placeholder="Addressee to Mention in GL" hidden><br>
                                             <div class="row">
                                                 <div class="checkbox col-3">
                                                     <label data-toggle="collapse" for="radiobutton" data-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
@@ -338,9 +341,9 @@
                                         <h4 class="card-header text-success">CASH Information</h4>
                                         <div class="card-body">
                                             <h3>Cash Voucher Info</h3>
-                                            <input type="text" style="text-transform: uppercase" class="form-control mr-sm-2 b" name="sd_officer" value="'.$cash['sd_officer'].'" id="sd_officer" placeholder="Special Disbursing Officer" required oninput="this.value = this.value.replace(/[^A-Za-zÑñÉéÈèÊêËë\-., ]/g, '."''".').toUpperCase()"><br>
-                                            <input type="text" class="form-control mr-sm-2 b" name="payee"   value="'.(!empty($cash['payee'])?$cash['payee']:$name).'" id="payee" placeholder="PAYEE / OFFICE" required disabled><br> 
-                                            <input type="text" class="form-control mr-sm-2 b" name="cash_address" value="'.(!empty($cash['address'])?$cash['address']:$cash_add).'" id="cash_address" placeholder="ADDRESS" required disabled><br>
+                                            <input type="text" style="text-transform: uppercase" class="form-control mr-sm-2 b" name="sd_officer" value="'.e($cash['sd_officer']).'" id="sd_officer" placeholder="Special Disbursing Officer" required oninput="this.value = this.value.replace(/[^A-Za-zÑñÉéÈèÊêËë\-., ]/g, '."''".').toUpperCase()"><br>
+                                            <input type="text" class="form-control mr-sm-2 b" name="payee"   value="'.e(!empty($cash['payee'])?$cash['payee']:$name).'" id="payee" placeholder="PAYEE / OFFICE" required disabled><br> 
+                                            <input type="text" class="form-control mr-sm-2 b" name="cash_address" value="'.e(!empty($cash['address'])?$cash['address']:$cash_add).'" id="cash_address" placeholder="ADDRESS" required disabled><br>
                                         </div>
                                     </div>
                                 </div>';
