@@ -2259,6 +2259,25 @@
 			$query .= "INSERT INTO service (trans_id, service1, service2, service3, service4, service5, service6, ref_name, refer1, refer2, refer3) 
 						VALUES ('{$trans_id}','{$s1}','{$s2}','{$s3}', '{$s4}','{$s5}', '{$s6}','{$ref_name}', '{$rl1}','{$rl2}', '{$rl3}');"; 	
 
+			if(!empty($fs1)){
+				$query .= "INSERT INTO tbl_coe_fund (trans_id, fundsource, fs_amount)	VALUES 
+						('{$trans_id}', '{$fs1}', '" . ((empty($fs2) && empty($fs3) && empty($fs4) && empty($fs5) && empty($fs6) && empty($fs7) && empty($fs8) && empty($fs9) && empty($fs10) && empty($fs11) && empty($fs12)) ? $a1 : '') . "')";
+					if(!empty($fs2)){$query .= ",('{$trans_id}', '{$fs2}', '')";}
+					if(!empty($fs3)){$query .= ",('{$trans_id}', '{$fs3}', '')";}
+					if(!empty($fs4)){$query .= ",('{$trans_id}', '{$fs4}', '')";}
+					if(!empty($fs5)){$query .= ",('{$trans_id}', '{$fs5}', '')";}
+					if(!empty($fs6)){$query .= ",('{$trans_id}', '{$fs6}', '')";}
+					if(!empty($fs7)){$query .= ",('{$trans_id}', '{$fs7}', '')";}
+					if(!empty($fs8)){$query .= ",('{$trans_id}', '{$fs8}', '')";}
+					if(!empty($fs9)){$query .= ",('{$trans_id}', '{$fs9}', '')";}
+					if(!empty($fs10)){$query .= ",('{$trans_id}', '{$fs10}', '')";}
+					if(!empty($fs11)){$query .= ",('{$trans_id}', '{$fs11}', '')";}
+					if(!empty($fs12)){$query .= ",('{$trans_id}', '{$fs12}', '')";}
+				$query .= ";";
+			}else{
+				$query .= "INSERT INTO tbl_coe_fund (trans_id, fundsource, fs_amount)	VALUES 
+					('{$trans_id}', '{$f1}', '{$a1}');";
+			}
 			$query .= "INSERT INTO assistance (trans_id, type, if_medical, if_burial, cause_of_death, free_funeral_service, financial, material, amount, mode, fund, purpose, type_description) 
 					VALUES ('{$trans_id}', '{$type1}', '{$if_medical}', '{$if_burial}', '{$diagnosis_cause_of_death}', '{$free_funeral_service}', '{$financial}', '{$material}', '{$a1}', '{$m1}', '', '{$pur1}', 'Type1');";
 					if($type2 !=""){
@@ -2569,6 +2588,49 @@
 			$query .= "DELETE FROM source_of_income WHERE trans_id = '{$trans_id}';";
 			$query .= "INSERT INTO source_of_income (trans_id, wage, profit, domestic_source, abroad, government_transfer, pension, other_income) 
 			VALUES ('{$trans_id}', '{$SOI_wage}', '{$SOI_profit}', '{$SOI_domesticsource}', '{$SOI_abroad}', '{$SOI_governmenttransfer}', '{$SOI_pension}', '{$SOI_otherincome}');"; 
+
+
+			$query .= "DELETE FROM tbl_coe_fund WHERE trans_id = '{$trans_id}';";
+			$query .= "INSERT INTO tbl_coe_fund (trans_id, fundsource, fs_amount) ";
+			if (!empty($fs1)) {
+				$query .= "VALUES ('{$trans_id}', '{$fs1}', '" . ((empty($fs2) && empty($fs3) && empty($fs4) && empty($fs5) && empty($fs6) && empty($fs7) && empty($fs8) && empty($fs9) && empty($fs10) && empty($fs11) && empty($fs12)) ? $a1 : '') . "')";
+				if (!empty($fs2)) {
+					$query .= ",('{$trans_id}', '{$fs2}', '')";
+				}
+				if (!empty($fs3)) {
+					$query .= ",('{$trans_id}', '{$fs3}', '')";
+				}
+				if (!empty($fs4)) {
+					$query .= ",('{$trans_id}', '{$fs4}', '')";
+				}
+				if (!empty($fs5)) {
+					$query .= ",('{$trans_id}', '{$fs5}', '')";
+				}
+				if (!empty($fs6)) {
+					$query .= ",('{$trans_id}', '{$fs6}', '')";
+				}
+				if (!empty($fs7)) {
+					$query .= ",('{$trans_id}', '{$fs7}', '')";
+				}
+				if (!empty($fs8)) {
+					$query .= ",('{$trans_id}', '{$fs8}', '')";
+				}
+				if (!empty($fs9)) {
+					$query .= ",('{$trans_id}', '{$fs9}', '')";
+				}
+				if (!empty($fs10)) {
+					$query .= ",('{$trans_id}', '{$fs10}', '')";
+				}
+				if (!empty($fs11)) {
+					$query .= ",('{$trans_id}', '{$fs11}', '')";
+				}
+				if (!empty($fs12)) {
+					$query .= ",('{$trans_id}', '{$fs12}', '')";
+				}
+			} else {
+				$query .= "VALUES ('{$trans_id}', '{$f1}', '{$a1}')";
+			}
+			$query .= ";";
 			
 			$sign_id = $signatoryGIS;
 			$query .= "UPDATE tbl_transaction SET signatory_id = '{$sign_id}', program_type = '{$program}'";
